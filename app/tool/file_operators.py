@@ -1,5 +1,5 @@
 """File operation interfaces and implementations for local and sandbox environments."""
-
+import sys
 import asyncio
 from pathlib import Path
 from typing import Optional, Protocol, Tuple, Union, runtime_checkable
@@ -78,10 +78,11 @@ class LocalFileOperator(FileOperator):
             stdout, stderr = await asyncio.wait_for(
                 process.communicate(), timeout=timeout
             )
+            encoding = sys.getdefaultencoding()
             return (
                 process.returncode or 0,
-                stdout.decode(),
-                stderr.decode(),
+                stdout.decode(encoding, errors='replace'),
+                stderr.decode(encoding, errors='replace'),
             )
         except asyncio.TimeoutError as exc:
             try:
